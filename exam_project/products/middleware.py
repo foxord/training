@@ -1,14 +1,6 @@
-import time
-
-
 class MetricsMiddleware:
-    """
-    Middleware для сбора метрик HTTP-запросов.
-    Считает общее количество запросов и количество ответов с кодами 2xx, 4xx, 5xx.
-    """
     def __init__(self, get_response):
         self.get_response = get_response
-        # Инициализация счётчиков (атрибуты класса)
         self.total_requests = 0
         self.status_2xx = 0
         self.status_4xx = 0
@@ -16,14 +8,11 @@ class MetricsMiddleware:
         self.request_count_since_last_log = 0
 
     def __call__(self, request):
-        # Обработка запроса
         response = self.get_response(request)
         
-        # Увеличиваем общий счётчик
         self.total_requests += 1
         self.request_count_since_last_log += 1
         
-        # Определяем категорию статуса ответа
         status_code = response.status_code
         if 200 <= status_code < 300:
             self.status_2xx += 1
@@ -32,7 +21,6 @@ class MetricsMiddleware:
         elif 500 <= status_code < 600:
             self.status_5xx += 1
         
-        # Выводим статистику каждые 5 запросов
         if self.request_count_since_last_log >= 5:
             self._log_metrics()
             self.request_count_since_last_log = 0
@@ -40,8 +28,9 @@ class MetricsMiddleware:
         return response
 
     def _log_metrics(self):
-        """Выводит накопленную статистику в консоль."""
-        print("=== METRICS ===")
-        print(f"Total requests: {self.total_requests}")
-        print(f"2xx: {self.status_2xx}, 4xx: {self.status_4xx}, 5xx: {self.status_5xx}")
-        print("===============")
+        """Записывает статистику в файл metrics.log (режим добавления)."""
+        with open('metrics.log', 'a', encoding='utf-8') as f:
+            f.write(f"=== METRICS ===\n")
+            f.write(f"Total requests: {self.total_requests}\n")
+            f.write(f"2xx: {self.status_2xx}, 4xx: {self.status_4xx}, 5xx: {self.status_5xx}\n")
+            f.write(f"===============\n")
