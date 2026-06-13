@@ -6,6 +6,8 @@ class Product(models.Model):
     price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Цена")
     sku = models.CharField(max_length=50, unique=True, verbose_name="Артикул")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
+    stock = models.IntegerField(default=0, verbose_name="Количество на складе")
+    is_active = models.BooleanField(default=True, verbose_name="Активен")
     def __str__(self):
         return self.name
     def clean(self):
